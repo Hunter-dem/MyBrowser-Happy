@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup>
+  <OutputType>WinExe</OutputType><TargetFramework>net10.0-windows</TargetFramework><UseWPF>true</UseWPF>
+  <AssemblyName>Zatmenie</AssemblyName><RootNamespace>Zatmenie</RootNamespace>
+  <Product>Затмение</Product><Title>Затмение</Title><ApplicationIcon>Moon.ico</ApplicationIcon>
+  <Nullable>enable</Nullable><PlatformTarget>x64</PlatformTarget>
+  <ApplicationManifest>app.manifest</ApplicationManifest>
+</PropertyGroup>
+<ItemGroup>
+  <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4191.47"/>
+  <Compile Include="../Store.cs" Link="Store.cs"/>
+  <Resource Include="Moon.ico"/>
+  <EmbeddedResource Include="Home.html" LogicalName="Home.html"/>
+  <EmbeddedResource Include="Luch.js" LogicalName="Luch.js"/>
+  <EmbeddedResource Include="Srez.js" LogicalName="Srez.js"/>
+  <EmbeddedResource Include="YouTubeAds.js" LogicalName="YouTubeAds.js"/>
+  <EmbeddedResource Include="easylist.txt.gz" LogicalName="easylist.txt.gz"/>
+  <EmbeddedResource Include="ruadlist.txt.gz" LogicalName="ruadlist.txt.gz"/>
+  <None Update="Filters-NOTICE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>
+</ItemGroup>
+</Project>

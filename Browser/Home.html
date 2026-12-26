@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline';style-src 'unsafe-inline';img-src data:">
+<title>Затмение</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--out:cubic-bezier(.23,1,.32,1);--move:cubic-bezier(.77,0,.175,1)}
+body{margin:0;background:#030305;color:#f2f2f7;font:14px 'Segoe UI',sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+button,input{color:inherit;background:none;border:0;font:inherit;min-width:0}
+button{cursor:pointer;transition:background-color .15s ease,color .15s ease,transform .16s var(--out);border-radius:11px}
+button:active{transform:scale(.97)}
+input{outline:none}
+button:focus-visible{outline:2px solid #b7c8ff;outline-offset:3px}
+svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[hidden]{display:none!important}
+#choose,#home{display:grid;place-items:center;min-height:100vh;padding:48px 0}
+.center{text-align:center;width:min(680px,88vw);transform:translateY(-3vh)}
+h1{font:300 clamp(30px,3.8vw,54px)/1.2 'Segoe UI Light','Segoe UI',sans-serif;letter-spacing:.31em;text-indent:.31em;text-transform:uppercase;margin:0 0 clamp(24px,5vh,54px)}
+#choose h1{margin-bottom:16px}
+#choose p{color:#acadb9;font-size:16px;margin:0 0 42px}
+#people,#pins{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+#people{gap:20px}
+.account,.pin{display:flex;align-items:center;flex-direction:column;justify-content:flex-start;gap:15px;position:relative}
+.account{width:142px;padding:12px 0 16px;font-size:16px}
+.account span,.pin span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.account small{font-size:12px;color:#a6a6b0;margin-top:-8px}
+.orb{width:96px;height:96px;font-size:35px;font-weight:300;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle at 54% 56%,#070709 37%,#101013 55%,#3b3e4a 65%,#f3f5ff 71%,#aaa8b1 74%,#0b0c11 78%);box-shadow:inset 0 0 1px 1px #ffffff42,0 6px 45px #a5baff12;transition:transform 240ms var(--out)}
+.account:nth-child(2n) .orb{background:radial-gradient(circle at 42% 42%,#060609 31%,#111219 52%,#454b5c 64%,#d1e0ff 71%,#131522 79%)}
+.account.add .orb{border:1px dashed #676974;background:#0d0e1299;color:#b8bbc8;box-shadow:none}
+.orb svg{width:27px;height:27px}
+#search{width:100%;height:60px;border-radius:30px;background:linear-gradient(110deg,#191a1fee,#0c0d10ee);border:1px solid #ffffff32;display:flex;align-items:center;gap:16px;padding:0 12px 0 24px;position:relative;box-shadow:0 14px 80px #000b}
+#search:focus-within{border-color:#a1aabe;box-shadow:0 4px 53px #b5c8ff10}
+#query{font-size:16px;flex:1;height:100%}
+input::placeholder{color:#acaeb9}
+#search button,.icon{width:38px;height:38px;display:grid;place-items:center}
+#search button{border-radius:50%}
+#search .prism{width:26px;height:26px;stroke:none;filter:drop-shadow(0 1px 6px #909cfa45)}
+#search:focus-within .prism{filter:drop-shadow(0 1px 8px #909cfa88)}
+#search:after{content:"";position:absolute;bottom:-1px;left:8%;width:84%;height:2px;pointer-events:none;opacity:0;background:linear-gradient(90deg,transparent 0%,#a1aaff 41%,white 50%,#a1aaff 59%,transparent 100%);filter:drop-shadow(0 0 6px #9caaff)}
+@media(prefers-reduced-motion:no-preference){
+ #search:focus-within:after{animation:light 250ms var(--out) both}
+ @keyframes light{from{transform:scaleX(.92);opacity:0}to{transform:scaleX(1);opacity:.8}}
+}
+#pins{margin-top:37px;gap:12px}
+.pin{font-size:13px;width:92px;gap:10px;padding:11px 3px;color:#c4c5cf}
+.tile{width:48px;height:48px;background:linear-gradient(145deg,#212228,#111215);border-radius:16px;display:grid;place-items:center;border:1px solid #ffffff14;font-size:21px;color:#f1f1f8}
+.tile svg{width:23px;height:23px}
+.wrap{position:relative}
+.remove{position:absolute;top:0;right:4px;background:#282931;width:22px;height:22px;display:grid;place-items:center;opacity:0}
+.remove svg{width:14px}
+.wrap:hover .remove,.wrap:focus-within .remove{opacity:1}
+#foot{position:absolute;bottom:16px;right:20px;display:flex;gap:4px}
+#foot button,.soft{display:flex;align-items:center;gap:10px;color:#bdbdc6;padding:11px 15px}
+#foot svg{width:17px}
+@media(hover:hover) and (pointer:fine){
+ button:hover{background:#ffffff10;color:white}
+ .account:hover .orb{transform:translateY(-4px)}
+ .remove:hover{background:#5b3440}
+}
+#intro{position:fixed;pointer-events:none;inset:0;display:grid;place-items:center;background:#030305;z-index:5}
+#ring{width:68px;height:68px;position:relative;filter:drop-shadow(0 0 6px #b0c6ff) drop-shadow(0 0 19px #b7c4f98c)}
+#ring:before,#ring:after{content:"";position:absolute;inset:0 auto 0 0;border-radius:40px 0 0 40px;border:1.5px solid white;width:34px;border-right:none}
+#ring:after{left:auto;right:0;border-left:none;border-right:1.5px solid white;border-radius:0 40px 40px 0}
+#ring b{position:absolute;inset:0 -198px;border-block:1.5px solid #fff}
+@keyframes left{0%,32%{transform:translateX(0)}100%{transform:translateX(-232px)}}
+@keyframes right{0%,32%{transform:translateX(0)}100%{transform:translateX(232px)}}
+@keyframes beam{0%,32%{transform:scaleX(.001)}100%{transform:scaleX(1)}}
+@keyframes out{0%,63%{opacity:1}100%{opacity:0}}
+@keyframes alpha{from{opacity:0}}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}
+.play #intro{animation:out 1s linear both}
+.play #ring{animation:alpha 250ms var(--out) both}
+.play #ring:before{animation:left 850ms var(--move) both}
+.play #ring:after{animation:right 850ms var(--move) both}
+.play #ring b{animation:beam 850ms var(--move) both}
+.play #choose h1{animation:up 280ms .69s var(--out) both}
+.play #choose p{animation:up 250ms .75s var(--out) both}
+.play #people{animation:up 280ms .81s var(--out) both}
+#library{max-width:920px;margin:auto;padding:clamp(25px,6vh,70px) 30px}
+#library header{display:flex;gap:12px;align-items:center;margin-bottom:24px}
+h2{font-size:28px;font-weight:500;letter-spacing:-.03em;margin:0}
+#clear{margin-left:auto}
+.box{width:100%;border-radius:14px;padding:14px 18px;font-size:15px;border:1px solid #33343d;background:#131419}
+.box:focus{border-color:#b0bbd8}
+#results{margin:18px 0;border-radius:17px;overflow:hidden;background:#0c0d11ed}
+.entry{display:flex;align-items:center;gap:8px;padding:0 12px 0 0;border-bottom:1px solid #ffffff0f}
+.link{flex:1;display:grid;text-align:left;gap:4px;padding:14px 18px}
+.link span,.link small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.link small,time{color:#a7a9b5;font-size:12px}
+time{white-space:nowrap}
+.empty{text-align:center;padding:34px;color:#b9bac6}
+#more{margin:auto}
+dialog{background:#121318;color:white;border:1px solid #363740;padding:26px;border-radius:22px;width:390px;box-shadow:0 24px 80px #000c}
+dialog[open]{animation:up .2s var(--out)}
+dialog::backdrop{background:#000a}
+dialog form{display:grid;gap:16px}
+dialog h2{font-size:22px;margin-bottom:6px}
+dialog footer{display:flex;gap:8px;justify-content:end;margin-top:8px}
+.primary{padding:10px 20px;background:#eceef7;color:#101014}
+.primary:hover{background:#c9d4f2;color:#101014}
+@media(max-height:520px){.center{transform:none}#choose p{margin-bottom:15px}#foot{position:static;justify-content:center}#pins{margin-top:12px}}
+@media(prefers-reduced-motion:reduce){
+ *{transition:none!important}#intro{display:none}button:active,.account:hover .orb{transform:none}
+ .play #choose h1,.play #choose p,.play #people,dialog[open]{animation:alpha 180ms var(--out)}
+}
+</style>
+<body>
+<canvas aria-hidden="true"></canvas>
+<div id="intro" hidden><div id="ring"><b></b></div></div>
+<section id="choose" hidden><div class="center">
+ <h1>Затмение</h1><p>Выбери профиль</p><div id="people"></div>
+</div></section>
+<section id="home" hidden><div class="center">
+ <h1>Затмение</h1>
+ <form id="search"><svg class="prism" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="glass"><stop stop-color="#aaaabb"/><stop offset=".6" stop-color="#fff"/><stop offset="1" stop-color="#9296b9"/></linearGradient></defs><path fill="url(#glass)" d="M1 40 23 5h8L10 40Zm14 0L32 13l4 7-12 20Zm15 0 9-15 8 15Z"/></svg><input id="query" placeholder="Поиск в Луче или адрес сайта" aria-label="Поиск в Луче или адрес сайта" autocomplete="off" spellcheck="false"><button aria-label="Перейти"><svg viewBox="0 0 24 24"><path d="M4 12h16l-6-6m6 6-6 6"/></svg></button></form>
+ <div id="pins"></div>
+</div>
+<div id="foot">
+ <button data-page="history"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7M12 7v5l3 2"/></svg>История</button>
+ <button data-page="stars"><svg viewBox="0 0 24 24"><path d="M6 4q0-1 1-1h10q1 0 1 1v17l-6-4-6 4Z"/></svg>Закладки</button>
+</div></section>
+<section id="library" hidden>
+<header><button class="icon" data-page="home" aria-label="На главную"><svg viewBox="0 0 24 24"><path d="M20 12H4l6-6m-6 6 6 6"/></svg></button><h2></h2><button class="soft" id="clear">Очистить историю</button></header>
+<input class="box" placeholder="Найти по названию или адресу" id="filter" autocomplete="off">
+<div id="results"></div><button class="soft" id="more" hidden>Показать ещё</button>
+</section>
+<dialog><form id="edit">
+ <h2></h2>
+ <input class="box" id="title" placeholder="Название" maxlength="32" autocomplete="off">
+ <input class="box" id="url" placeholder="Адрес сайта" autocomplete="off">
+ <div id="warning" hidden>Все записи истории этого профиля в «Затмении» будут удалены</div>
+ <footer><button type="button" class="soft" id="cancel">Отмена</button><button class="primary" id="save">Добавить</button></footer>
+</form></dialog>
+<script>
+const $=s=>document.querySelector(s)
+const send=(cmd,value='',extra={})=>chrome.webview.postMessage({cmd,value,...extra})
+const make=(tag,cls='',text='')=>{let n=document.createElement(tag);n.className=cls;n.textContent=text;return n}
+const icons={plus:'M4 12h16M12 4v16',close:'M5 5l14 14M19 5 5 19',mail:'M3 5h18v14H3ZM3 6l9 7 9-7',video:'M2 7Q2 4.5 12 4.5T22 7Q23 12 22 17Q22 19.5 12 19.5T2 17Q1 12 2 7M10 8.5v7l6-3.5Z',plane:'M2 11 20 4q2-1 1.5 1L18 20q-.4 1.3-2 .4L9.5 16l8-8-10 6.5L2 13q-2-.8 0-2'}
+function icon(key){
+ let svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS(svg.namespaceURI,'path')
+ svg.setAttribute('viewBox','0 0 24 24');p.setAttribute('d',icons[key]);svg.append(p)
+ if(key==='video'||key==='plane'){p.setAttribute('fill','currentColor');p.setAttribute('stroke','none');p.setAttribute('fill-rule','evenodd')}
+ return svg
+}
+function draw(){
+ const canvas=$('canvas'),ctx=canvas.getContext('2d'),d=Math.min(devicePixelRatio,2),w=innerWidth,h=innerHeight
+ if(!w||!h)return
+ canvas.width=w*d;canvas.height=h*d;ctx.scale(d,d)
+ let bg=ctx.createRadialGradient(w*.49,h*.46,0,w*.5,h*.48,w*.73)
+ bg.addColorStop(0,'#030304');bg.addColorStop(.5,'#08080b');bg.addColorStop(1,'#202027')
+ ctx.fillStyle=bg;ctx.fillRect(0,0,w,h)
+ function ridge(points,light,alpha){
+   const start=points[0],end=points[6]
+   function curve(o){
+    ctx.beginPath();ctx.moveTo(start*w,points[1]*h+o)
+    ctx.bezierCurveTo(points[2]*w,points[3]*h+o*1.6,points[4]*w,points[5]*h+o*.26,end*w,points[7]*h+o)
+   }
+   const edge=ctx.createLinearGradient(0,0,w,0)
+   edge.addColorStop(0,'#15151b');edge.addColorStop(light*.77,'#494c59');edge.addColorStop(light,'#d7dcf0');edge.addColorStop(Math.min(1,light+.18),'#272932');edge.addColorStop(1,'#08090d')
+   curve(0);ctx.lineTo(w,h*2);ctx.lineTo(0,h*2);ctx.closePath()
+   ctx.fillStyle='#050508';ctx.fill()
+   ctx.lineWidth=1;ctx.strokeStyle=edge
+   ctx.globalAlpha=alpha;ctx.stroke()
+   for(let i=1;i<125;i++){
+    ctx.globalAlpha=alpha*(.028+.48*Math.exp(-i*.065))*(i%4===0?.75:.45)
+    curve((i*.85+i*i*.008)*Math.max(.7,h/820));ctx.stroke()
+   }
+   ctx.globalAlpha=1
+ }
+ ridge([0,.66,.28,1.14,.68,.88,1,.19],.895,.75)
+ ridge([0,.51,.19,1.18,.74,1.16,1,.46],.073,.85)
+ ridge([0,.91,.32,.49,.59,1.48,1,.57],.817,.58)
+ ridge([0,.71,.29,1.16,.65,.59,1,1.2],.235,.68)
+ ctx.save();ctx.translate(w,h);ctx.rotate(Math.PI)
+ ridge([0,.95,.29,.57,.72,1.33,1,.55],.925,.64)
+ ridge([0,.7,.25,1.32,.68,.74,1,1.08],.145,.9)
+ ctx.restore()
+ const shade=ctx.createRadialGradient(w*.5,h*.47,0,w*.5,h*.47,w*.5)
+ shade.addColorStop(0,'#040405');shade.addColorStop(.44,'#040405ed');shade.addColorStop(1,'#04040500')
+ ctx.fillStyle=shade;ctx.fillRect(0,0,w,h)
+}
+let resize
+onresize=()=>{clearTimeout(resize);resize=setTimeout(draw,100)}
+draw()
+let mode,page,offset=0,timer
+function edit(kind){
+ mode=kind
+ const clear=kind==='clear'
+ $('#edit h2').textContent=clear?'Очистить историю?':kind==='create'?'Новый профиль':'Добавить сайт'
+ $('#warning').hidden=!clear;$('#save').textContent=clear?'Очистить':'Добавить'
+ $('#title').value=$('#url').value=''
+ $('#title').placeholder=kind==='create'?'Имя профиля':'Название'
+ $('#title').hidden=clear;$('#title').required=kind==='create'
+ $('#url').hidden=kind!=='pin';$('#url').required=kind==='pin'
+ $('dialog').showModal()
+}
+$('#edit').onsubmit=e=>{
+ e.preventDefault()
+ let value=(mode==='create'?$('#title'):$('#url')).value.trim()
+ if(!value&&mode!=='clear')return
+ send(mode,value,{title:$('#title').value});$('dialog').close()
+ if(mode==='clear')$('#filter').value=''
+}
+$('#cancel').onclick=()=>$('dialog').close()
+$('#clear').onclick=()=>edit('clear')
+$('#search').onsubmit=e=>{e.preventDefault();send('open',$('#query').value)}
+document.querySelectorAll('[data-page]').forEach(n=>n.onclick=()=>send('page',n.dataset.page))
+$('#filter').oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>send('find',$('#filter').value),180)}
+$('#more').onclick=()=>send('find',$('#filter').value,{offset})
+function tile(cls,label,key,fn){
+ let b=make('button',cls),picture=make('div',cls==='account'?'orb':'tile')
+ if(key)picture.append(icon(key));else picture.textContent=Array.from(label)[0]?.toUpperCase()||'•'
+ b.append(picture,make('span','',label));b.title=label;b.onclick=fn;return b
+}
+function remove(id,cls){
+ let b=make('button',cls);b.title='Удалить';b.append(icon('close'))
+ b.onclick=()=>send('remove',id,{filter:$('#filter').value});return b
+}
+chrome.webview.addEventListener('message',({data:m})=>{
+ if(m.page==='results'){
+   if(m.kind!==page||m.term!==$('#filter').value.trim())return
+   if(m.offset===0)$('#results').replaceChildren()
+   for(let [id,url,title,stamp] of m.rows){
+     let entry=make('div','entry'),link=make('button','link')
+     link.append(make('span','',title||url),make('small','',url));link.title=url
+     link.onclick=()=>send('open',url);entry.append(link)
+     if(page==='history')entry.append(make('time','',new Date(Number(stamp)).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'})))
+     entry.append(remove(id,'icon'));$('#results').append(entry)
+   }
+   offset=m.offset+m.rows.length;$('#more').hidden=!m.more
+   if(!offset)$('#results').append(make('div','empty',m.term?'Ничего не найдено':page==='stars'?'Добавляй закладки с помощью Ctrl+D':'История пока пуста'))
+   return
+ }
+ clearTimeout(timer);$('dialog').close();page=m.page;window.scrollTo(0,0)
+ $('#choose').hidden=page!=='choose';$('#home').hidden=page!=='home';$('#library').hidden=!['history','stars'].includes(page)
+ $('#filter').value=$('#query').value=''
+ for(let el of ['#people','#pins','#results'])$(el).replaceChildren()
+ document.body.classList.toggle('play',!!m.intro);$('#intro').hidden=!m.intro
+ if(page==='choose'){
+   for(let person of m.people){
+     let b=tile('account',person.name,null,()=>send('select',person.id))
+     if(person.count)b.append(make('small','','Открыто вкладок '+person.count))
+     $('#people').append(b)
+   }
+   let add=tile('account','Добавить','plus',()=>edit('create'));add.classList.add('add');$('#people').append(add)
+   return
+ }
+ if(page==='home'){
+   for(let [id,url,label] of m.pins){
+     const key=({'www.youtube.com':'video','mail.google.com':'mail','web.telegram.org':'plane'})[new URL(url).hostname]
+     let wrap=make('div','wrap')
+     wrap.append(tile('pin',label,key,()=>send('open',url)),remove(id,'remove'));$('#pins').append(wrap)
+   }
+   if(m.pins.length<8)$('#pins').append(tile('pin','Добавить','plus',()=>edit('pin')))
+   return
+ }
+ $('#library h2').textContent=page==='history'?'История':'Закладки';$('#clear').hidden=page!=='history'
+})
+</script>
+</body></html>

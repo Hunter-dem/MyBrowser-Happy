@@ -1,0 +1,183 @@
+<Window x:Class="Zatmenie.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="Затмение" Icon="Moon.ico" Width="1280" Height="820" MinWidth="620" MinHeight="480" WindowStartupLocation="CenterScreen" WindowState="Maximized"
+ Background="#050507" Foreground="#F6F6FA" FontFamily="Segoe UI" FontSize="13" UseLayoutRounding="True" Loaded="Launch" PreviewKeyDown="Shortcut" StateChanged="WindowChanged">
+ <WindowChrome.WindowChrome>
+  <WindowChrome CaptionHeight="38" CornerRadius="0" ResizeBorderThickness="6" GlassFrameThickness="0" UseAeroCaptionButtons="False"/>
+ </WindowChrome.WindowChrome>
+ <Window.Resources>
+  <Style TargetType="Button">
+   <Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="#D8D9DF"/>
+   <Setter Property="Width" Value="34"/><Setter Property="Height" Value="32"/><Setter Property="Padding" Value="0"/>
+   <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets"/><Setter Property="FontSize" Value="15"/>
+   <Setter Property="Template">
+    <Setter.Value><ControlTemplate TargetType="Button">
+      <Border x:Name="b" CornerRadius="8" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+       <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#27282E"/></Trigger>
+       <MultiTrigger><MultiTrigger.Conditions><Condition Property="IsMouseOver" Value="True"/><Condition Property="Tag" Value="exit"/></MultiTrigger.Conditions><Setter TargetName="b" Property="Background" Value="#BD283E"/></MultiTrigger>
+       <Trigger Property="IsPressed" Value="True"><Setter TargetName="b" Property="Opacity" Value=".68"/></Trigger>
+       <Trigger Property="IsEnabled" Value="False"><Setter TargetName="b" Property="Opacity" Value=".35"/></Trigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value>
+   </Setter>
+  </Style>
+  <ControlTemplate x:Key="BrowserMenu" TargetType="ContextMenu">
+   <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+           BorderThickness="1" Padding="{TemplateBinding Padding}" CornerRadius="10" SnapsToDevicePixels="True">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" CanContentScroll="False" Focusable="False">
+     <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" SnapsToDevicePixels="True"/>
+    </ScrollViewer>
+   </Border>
+  </ControlTemplate>
+  <ControlTemplate x:Key="BrowserMenuDivider" TargetType="Separator">
+   <Border Height="1" Margin="12,3" Background="#353641" SnapsToDevicePixels="True"/>
+  </ControlTemplate>
+  <Style TargetType="MenuItem">
+    <Setter Property="Foreground" Value="#E9E9F0"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="MenuItem">
+     <Border Name="highlight" CornerRadius="6" Padding="12,9" Background="Transparent">
+      <DockPanel><TextBlock Name="keys" DockPanel.Dock="Right" Text="{TemplateBinding InputGestureText}" Foreground="#ADAEB8" Margin="36,0,0,0"/><ContentPresenter ContentSource="Header"/></DockPanel>
+     </Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="InputGestureText" Value=""><Setter TargetName="keys" Property="Visibility" Value="Collapsed"/></Trigger>
+      <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="highlight" Property="Background" Value="#34353C"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter>
+  </Style>
+ </Window.Resources>
+ <Grid Name="FrameGrid">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+  <Grid Name="TopStrip" Height="40" Background="#08080B">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="46"/><ColumnDefinition/><ColumnDefinition Width="144"/></Grid.ColumnDefinitions>
+   <Border Name="DockMark" Grid.ColumnSpan="3" HorizontalAlignment="Left" VerticalAlignment="Bottom"
+     Panel.ZIndex="20" Height="33" Width="3" CornerRadius="1.5" Background="#DCE5FF" Opacity="0" IsHitTestVisible="False">
+    <Border.Effect><DropShadowEffect BlurRadius="9" ShadowDepth="0" Color="#94ACFF" Opacity="0.85"/></Border.Effect>
+    <Border.RenderTransform><TranslateTransform x:Name="DockX"/></Border.RenderTransform>
+   </Border>
+   <Image Source="Moon.ico" Width="23" Height="23" RenderOptions.BitmapScalingMode="HighQuality"/>
+   <DockPanel Name="TabTools" Grid.Column="1" LastChildFill="False" Visibility="Collapsed">
+    <ScrollViewer Name="PinnedScroll" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled"
+      PreviewMouseWheel="ScrollTabs" WindowChrome.IsHitTestVisibleInChrome="True" VerticalAlignment="Bottom">
+      <StackPanel Orientation="Horizontal" Name="PinnedStrip"/>
+    </ScrollViewer>
+    <ScrollViewer Name="TabScroll" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" PreviewMouseWheel="ScrollTabs"
+      WindowChrome.IsHitTestVisibleInChrome="True" VerticalAlignment="Bottom">
+      <StackPanel Orientation="Horizontal" Name="Strip"/>
+    </ScrollViewer>
+    <Button Name="NewButton" Content="&#xE710;" ToolTip="Новая вкладка  Ctrl+T" Click="Clicked" WindowChrome.IsHitTestVisibleInChrome="True"/>
+   </DockPanel>
+   <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" WindowChrome.IsHitTestVisibleInChrome="True">
+    <Button Name="MinButton" Content="&#xE921;" FontSize="11" Width="45" Click="Clicked" ToolTip="Свернуть"/>
+    <Button Name="MaxButton" Content="&#xE923;" FontSize="11" Width="45" Click="Clicked" ToolTip="Размер окна"/>
+    <Button Name="ExitButton" Tag="exit" Content="&#xE8BB;" FontSize="11" Width="45" Click="Clicked" ToolTip="Закрыть"/>
+   </StackPanel>
+  </Grid>
+  <Border Grid.Row="1" Name="Tools" Background="#111115" Padding="8,5,9,7" BorderThickness="0,0,0,1" BorderBrush="#25252A" Visibility="Collapsed">
+   <DockPanel>
+    <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+     <Button Name="BackButton" Content="&#xE72B;" Click="Clicked" ToolTip="Назад  Alt+←"/>
+     <Button Name="ForwardButton" Content="&#xE72A;" Click="Clicked" ToolTip="Вперёд  Alt+→"/>
+     <Button Name="RefreshButton" Content="&#xE72C;" Click="Clicked" ToolTip="Обновить  F5"/>
+     <Button Name="HomeButton" Content="&#xE80F;" Click="Clicked" ToolTip="На главную"/>
+    </StackPanel>
+    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+     <Button Name="DownloadButton" Content="&#xE896;" ToolTip="Загрузки  Ctrl+J" Click="Clicked"/>
+     <Button Name="GoogleButton" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="17" Content="G" Click="Clicked" ToolTip="Аккаунт Google в текущем профиле"/>
+     <Button Name="Person" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="13" Background="#30313B" Width="29" Height="29" Margin="6,0" Click="Clicked"/>
+     <Button Name="MenuButton" Content="&#xE700;" Click="Clicked" ToolTip="Меню"/>
+    </StackPanel>
+    <Border CornerRadius="17" BorderThickness="1" Name="BoxBorder" BorderBrush="#2C2C34" Background="#1B1B21" Margin="7,0,10,0">
+     <DockPanel>
+      <TextBlock Name="Symbol" Width="36" TextAlignment="Center" VerticalAlignment="Center" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Foreground="#C5C6D0" Text="&#xE721;"/>
+      <Button DockPanel.Dock="Right" Name="StarButton" Content="&#xE734;" Click="Clicked" Height="29" Width="32" Margin="0,0,4,0" ToolTip="Закладка  Ctrl+D"/>
+      <Grid>
+       <TextBlock Text="Поиск или адрес сайта" Foreground="#A1A2AF" VerticalAlignment="Center" IsHitTestVisible="False" Name="Hint"/>
+       <TextBox Name="Address" Background="Transparent" BorderThickness="0" Foreground="White" CaretBrush="White" VerticalContentAlignment="Center" FontSize="14" Padding="0,0,6,0"
+         GotKeyboardFocus="AddressFocus" LostKeyboardFocus="AddressBlur" PreviewMouseLeftButtonDown="AddressMouse" PreviewKeyDown="AddressKeys" TextChanged="AddressChanged"/>
+       <Popup Name="Suggestions" Placement="Bottom" PlacementTarget="{Binding ElementName=BoxBorder}" AllowsTransparency="True" Focusable="False" VerticalOffset="5">
+        <Border Background="#17171D" CornerRadius="14" Padding="6" BorderThickness="1" BorderBrush="#373841">
+         <StackPanel Name="Matches"/>
+        </Border>
+       </Popup>
+      </Grid>
+     </DockPanel>
+    </Border>
+   </DockPanel>
+  </Border>
+  <Grid Grid.Row="1" Height="12" VerticalAlignment="Bottom" IsHitTestVisible="False"
+        ClipToBounds="True" Visibility="{Binding ElementName=Tools,Path=Visibility}">
+   <Grid Name="LoadStrip" Opacity="0" SizeChanged="ResizeBeam">
+    <Border Height="2" VerticalAlignment="Bottom" Background="#337980AD"/>
+    <Grid Name="Comet">
+     <Grid.RenderTransform><TranslateTransform x:Name="BeamOffset"/></Grid.RenderTransform>
+     <Border VerticalAlignment="Bottom" Height="2" Margin="0,0,5,0">
+      <Border.Background>
+       <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#005969CC" Offset=".32"/>
+        <GradientStop Color="#385969CC" Offset=".57"/>
+        <GradientStop Color="#B7839DF0" Offset=".78"/>
+        <GradientStop Color="#C9DCFF" Offset=".94"/>
+        <GradientStop Color="#FFFFFF" Offset="1"/>
+       </LinearGradientBrush>
+      </Border.Background>
+     </Border>
+     <Border>
+      <Border.Background>
+       <RadialGradientBrush Center=".985,.94" GradientOrigin=".985,.94" RadiusX=".25" RadiusY=".98">
+        <GradientStop Offset="0" Color="#A8CCDBFF"/>
+        <GradientStop Offset=".36" Color="#566481D0"/>
+        <GradientStop Offset="1" Color="#006481D0"/>
+       </RadialGradientBrush>
+      </Border.Background>
+     </Border>
+     <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="36" Height="5">
+      <Border.Background>
+       <RadialGradientBrush Center=".68,.8" GradientOrigin=".68,.8" RadiusX=".32" RadiusY=".8">
+        <GradientStop Offset="0" Color="White"/>
+        <GradientStop Offset=".42" Color="#BEF3F8FF"/>
+        <GradientStop Offset="1" Color="#00B2C7FF"/>
+       </RadialGradientBrush>
+      </Border.Background>
+     </Border>
+    </Grid>
+   </Grid>
+   <Grid Name="FinishLine" Opacity="0">
+    <Border>
+     <Border.Background>
+      <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+       <GradientStop Color="#008593F5" Offset="0"/>
+       <GradientStop Color="#558593F5" Offset="1"/>
+      </LinearGradientBrush>
+     </Border.Background>
+    </Border>
+    <Border Height="2" VerticalAlignment="Bottom">
+     <Border.Background>
+      <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+       <GradientStop Offset="0" Color="#50899BFF"/>
+       <GradientStop Offset=".24" Color="#A4B5FF"/>
+       <GradientStop Offset=".5" Color="#F9FBFF"/>
+       <GradientStop Offset=".76" Color="#A4B5FF"/>
+       <GradientStop Offset="1" Color="#50899BFF"/>
+      </LinearGradientBrush>
+     </Border.Background>
+    </Border>
+   </Grid>
+  </Grid>
+  <Border Name="AccountBar" Grid.Row="2" Background="#101014" BorderBrush="#2A2A30" BorderThickness="0,0,0,1" Padding="16,6" Visibility="Collapsed">
+   <StackPanel>
+    <DockPanel>
+     <Button DockPanel.Dock="Right" Name="AccountToggle" Width="Auto" Padding="12,0" FontFamily="Segoe UI" FontSize="13" Click="ToggleAddresses" Content="Свернуть"/>
+     <TextBlock Name="AccountPrompt" Foreground="#C5C6D0" TextWrapping="Wrap" VerticalAlignment="Center"/>
+    </DockPanel>
+    <ScrollViewer Name="AccountList" MaxHeight="138" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+     <WrapPanel Name="AccountAddresses"/>
+    </ScrollViewer>
+   </StackPanel>
+  </Border>
+  <Grid Name="Surface" Grid.Row="3" Background="#050507">
+    <Image Source="Moon.ico" Width="65" Height="65" RenderOptions.BitmapScalingMode="HighQuality"/>
+  </Grid>
+ </Grid>
+</Window>

@@ -1,0 +1,15 @@
+Затмение · Срез
+
+Браузер включает сжатые копии двух списков правил. Их содержимое используется как данные. Сетевой фильтр читает поддерживаемую часть правил для доменов и путей. Скрипты из подписок не выполняются.
+
+EasyList — The EasyList authors (https://easylist.to/)
+https://easylist.to/easylist/easylist.txt
+Лицензия CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
+Условия https://easylist.to/pages/licence.html
+
+RU AdList — denis-ovs, Akuma (DemonSat), Radik245, Lain_13, dimisa и участники RU AdList
+https://easylist-downloads.adblockplus.org/ruadlist.txt
+Лицензия CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+Проект https://forums.lanik.us/viewforum.php?f=102
+
+Авторские сведения, версии и дополнительные атрибуции сохранены в заголовках исходных списков. Лицензии списков относятся к соответствующим данным.

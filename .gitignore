@@ -1,0 +1,40 @@
+# build output and editor settings
+[Bb]in/
+[Oo]bj/
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.pfx
+*.key
+.env
+.env.*
+*.zip
+*.dll
+*.exe
+*.pdb
+
+# local profiles and browser state
+[Uu]ser[Dd]ata/
+User Data/
+Profiles/
+Engine/
+Interface/
+*.WebView2/
+Local State
+Default/
+Profile */
+Cookies*
+Login Data*
+History
+Bookmarks
+Preferences
+name.txt
+session.active
+*.db
+*.db-*
+*.sqlite*
+*.log
+*.tmp
+*.dmp
